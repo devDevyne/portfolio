@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-4xl py-16 sm:py-24">{children}</div>;
+  return <div data-admin-layout className="mx-auto w-full max-w-4xl py-16 sm:py-24">{children}</div>;
 }

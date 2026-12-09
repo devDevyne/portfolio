@@ -1,9 +1,8 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
-import { importDocumentContent } from "@/app/admin/documents/actions";
+import { useActionState, useState } from "react";
 import { contentButton, primaryContentButton } from "@/features/admin/ContentNavigation";
-import { documentKinds, type Application, type ApplicationDocument, type ContentSource, type DocumentKind } from "./document-model";
+import type { Application } from "./document-model";
 
 type Action = (previous: string | null, form: FormData) => Promise<string | null>;
 export const fieldControl = "mt-2 block w-full rounded-sm border border-border bg-background px-3 py-2.5 text-base";
@@ -30,73 +29,6 @@ export function ApplicationForm({ application, save }: { application?: Applicati
       </label>
       <ActionMessage error={error} />
       <button disabled={pending} className={primaryContentButton + " justify-self-start"}>{pending ? "저장 중…" : "지원처 저장"}</button>
-    </form>
-  );
-}
-
-export function DocumentForm({ document, kind, sources, save, saved }: {
-  document?: ApplicationDocument;
-  kind: DocumentKind;
-  sources: ContentSource[];
-  save: Action;
-  saved: string | null;
-}) {
-  const [error, action, pending] = useActionState(save, null);
-  const [title, setTitle] = useState(document?.title ?? documentKinds[kind].label);
-  const [body, setBody] = useState(document?.body_markdown ?? documentKinds[kind].initial);
-  const [keys, setKeys] = useState<string[]>([]);
-  const [importError, setImportError] = useState("");
-  const [isImporting, startImport] = useTransition();
-  const [changed, setChanged] = useState(false);
-
-  function importContent() {
-    setImportError("");
-    startImport(async () => {
-      try {
-        const content = await importDocumentContent(keys);
-        if (content === null) { setImportError("선택한 내용을 가져오지 못했습니다. 항목을 다시 확인해 주세요."); return; }
-        setBody(current => [current.trimEnd(), content].filter(Boolean).join("\n\n"));
-        setKeys([]);
-        setChanged(true);
-      } catch {
-        setImportError("선택한 내용을 가져오지 못했습니다. 다시 시도해 주세요.");
-      }
-    });
-  }
-
-  return (
-    <form action={action} className="space-y-5" aria-busy={pending}>
-      <input type="hidden" name="kind" value={kind} />
-      <label className="block text-sm font-medium">문서 제목
-        <input name="title" required maxLength={150} className={fieldControl} value={title}
-          onChange={event => { setTitle(event.target.value); setChanged(true); }} />
-      </label>
-      {sources.length > 0 && (
-        <details className="border-y border-border py-3">
-          <summary className="cursor-pointer py-2 text-sm font-medium text-accent">경력 및 프로젝트 가져오기</summary>
-          <div className="grid gap-2 py-3 sm:grid-cols-2">
-            {sources.map(({ key, label }) => (
-              <label key={key} className="flex min-h-8 items-center gap-2 text-sm">
-                <input type="checkbox" checked={keys.includes(key)} className="size-4 accent-accent"
-                  onChange={event => setKeys(current => event.target.checked ? [...current, key] : current.filter(item => item !== key))} />
-                {label}
-              </label>
-            ))}
-          </div>
-          <p className="mb-3 text-xs text-muted">선택한 항목의 내용이 문서 하단에 추가됩니다.</p>
-          <button type="button" disabled={!keys.length || isImporting || pending} onClick={importContent}
-            className={contentButton + " disabled:opacity-50"}>{isImporting ? "가져오는 중…" : "선택 항목 추가"}</button>
-          {importError && <p role="alert" className="mt-3 text-sm text-red-700">{importError}</p>}
-        </details>
-      )}
-      <div>
-        <label htmlFor="document-body" className="block text-sm font-medium">Markdown 본문</label>
-        <textarea id="document-body" name="body_markdown" rows={16} maxLength={250000} className={fieldControl + " font-mono"} value={body}
-          onChange={event => { setBody(event.target.value); setChanged(true); }} />
-      </div>
-      {saved && !changed && !error && <p role="status" className="text-sm text-accent">{saved}</p>}
-      <ActionMessage error={error} />
-      <button disabled={pending || isImporting} className={primaryContentButton}>{pending ? "저장 중…" : "문서 저장"}</button>
     </form>
   );
 }
