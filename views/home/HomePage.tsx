@@ -1,13 +1,38 @@
 import AboutSection from "@/features/profile/AboutSection";
 import Link from "next/link";
 import ProfileHero from "@/features/profile/ProfileHero";
+import { getExperience, WORK_EXPERIENCE_ID } from "@/services/experiences";
+import { getProjects } from "@/services/projects";
 import { getSiteProfile } from "@/services/site-profile";
 import { connection } from "next/server";
 import { isProfileEmail, isProfileLink } from "@/lib/profile-contact";
 
+const featuredProjects = [
+  {
+    slug: "shopping-platform",
+    contribution: "결제 승인과 내부 처리 상태를 분리하고, Outbox로 후처리 실패 추적과 재시도를 구현했습니다.",
+  },
+  {
+    slug: "environmental-health-platform",
+    contribution: "환경 데이터 수집·집계를 확장하고, 센서 결측을 처리해 정기 보고를 자동화했습니다.",
+  },
+  {
+    slug: "clueless",
+    contribution: "코디 요청 기능의 권한·마감·채택 규칙을 Java/Spring으로 구현하고, Azure VM 배포를 담당했습니다.",
+  },
+];
+
 export default async function HomePage() {
   await connection();
-  const items = await getSiteProfile();
+  const [items, experience, projects] = await Promise.all([
+    getSiteProfile(),
+    getExperience(WORK_EXPERIENCE_ID),
+    getProjects(),
+  ]);
+  const featured = featuredProjects.flatMap(({ slug, contribution }) => {
+    const project = projects.find((project) => project.slug === slug);
+    return project ? [{ slug, title: project.title, contribution }] : [];
+  });
   const aboutItems = items.filter((item) => ["intro_title", "intro", "strength"].includes(item.type));
   const email = items.find((item) => item.type === "email" && isProfileEmail(item.content));
   const links = items.filter((item) => item.type === "link" && isProfileLink(item.content));
@@ -15,12 +40,40 @@ export default async function HomePage() {
     <>
       <ProfileHero />
       <AboutSection items={aboutItems} />
-      <section id="work" aria-labelledby="work-heading" className="grid gap-7 border-t border-border py-12 md:grid-cols-[1fr_2fr] md:gap-12">
-        <h2 id="work-heading" className="pt-1 text-[11px] font-medium tracking-[0.22em] text-muted">WORK</h2>
+      {experience && (
+        <section aria-labelledby="experience-heading" className="grid gap-3 border-t border-border py-6 md:grid-cols-[1fr_2fr] md:items-baseline md:gap-12">
+          <h2 id="experience-heading" className="text-sm font-semibold text-accent">Experience</h2>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className="font-semibold">{experience.company_name}</p>
+            <p className="text-sm leading-6 text-muted">{experience.job_function}</p>
+            <p className="text-sm leading-6 text-muted tabular-nums">{experience.period}</p>
+          </div>
+        </section>
+      )}
+      <section id="work" aria-labelledby="work-heading" className="grid gap-5 border-t border-border py-8 md:grid-cols-[1fr_2fr] md:gap-12 md:py-10">
+        <h2 id="work-heading" className="text-xl font-semibold tracking-tight">Selected Projects</h2>
         <div>
-          <p className="text-xl font-medium tracking-tight">경험을 통해 쌓아온 문제 해결 과정</p>
-          <p className="mt-3 text-sm leading-7 text-muted">프로젝트별 담당 역할과 설계 판단, 구현 경험을 정리하고 있습니다.</p>
-          <Link href="/work" className="mt-5 inline-flex min-h-11 items-center gap-4 border border-accent/30 px-5 py-2 text-sm text-accent transition-colors hover:bg-accent hover:text-white">자세히 보기 <span aria-hidden="true">→</span></Link>
+          {featured.length > 0 && (
+            <ul className="divide-y divide-border border-b border-border">
+              {featured.map(({ slug, title, contribution }) => (
+                <li key={slug} className="py-4 first:pt-0">
+                  <Link
+                    href={`/work/projects/${slug}`}
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4"
+                  >
+                    <div>
+                      <h3 className="text-base leading-snug font-semibold tracking-tight transition-colors group-hover:text-accent group-focus-visible:text-accent sm:text-lg">{title}</h3>
+                      <p className="mt-1.5 text-sm leading-6 text-muted">{contribution}</p>
+                    </div>
+                    <span aria-hidden="true" className="text-lg leading-snug text-accent transition-transform group-hover:translate-x-0.5">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/work" className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+            전체 경력·프로젝트 보기 <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
       <section id="contact" aria-labelledby="contact-heading" className="grid gap-7 border-t border-border py-12 md:grid-cols-[1fr_2fr] md:gap-12 md:pb-16">
