@@ -57,6 +57,20 @@ SQL 사본은 아래 순서로 적용합니다. 이미 적용한 DB에 재실행
 
 SQL에는 테이블·제약·트리거·RLS 설정이 포함되어 있지만 콘텐츠 INSERT는 포함되어 있지 않습니다. 데이터는 별도로 입력해야 하며, 새 DB에서는 `services/experiences.ts`의 `WORK_EXPERIENCE_ID`를 실제 경력 ID와 맞춰야 합니다.
 
+### 관리자 로그인
+
+`/admin/login`에서 관리자 계정의 이메일과 비밀번호로 로그인합니다. 서버는 Supabase Auth에서 사용자 세션을 확인하고 `admin_users`에서 해당 사용자 ID의 등록 여부를 확인합니다.
+
+새 Supabase 프로젝트에서는 위 SQL을 적용한 뒤 `docs/sql/admin-site-profile.sql`을 한 번 적용합니다. Supabase Dashboard의 **Authentication → Users**에서 이메일과 비밀번호로 확인된 계정을 만들고 사용자 UID를 복사합니다. SQL Editor에서 해당 UID를 관리자 명부에 등록합니다.
+
+```sql
+insert into public.admin_users (user_id)
+values ('YOUR_AUTH_USER_ID'::uuid)
+on conflict (user_id) do nothing;
+```
+
+관리자 명부가 이미 설정된 프로젝트에서는 등록된 계정으로 로그인합니다. `/admin` 페이지와 관리자 서버 작업을 추가할 때는 `services/admin-auth.ts`의 `requireAdmin()`을 호출합니다.
+
 ## 디렉터리 구조
 
 ```text
@@ -82,7 +96,7 @@ docs/                 기획, DB 정의서와 적용 SQL 사본
 
 - 회사 경력과 프로젝트는 `experience_id`로 연결합니다.
 - 공개 조회는 `use_yn = 'Y' AND disp_yn = 'Y'` 조건을 RLS에서 적용합니다. 회사 프로젝트는 연결된 경력도 공개 상태여야 합니다.
-- 일반 `anon`·`authenticated` 역할에는 공개 조회만 허용하고 쓰기 권한은 부여하지 않았습니다.
+- 비로그인 방문자와 일반 로그인 계정은 공개 데이터만 조회할 수 있습니다. `site_profile`에는 관리자 명부에 등록된 계정을 위한 DB 편집 정책이 적용되어 있습니다.
 - 서버 컴포넌트가 `services`에서 데이터를 조회해 화면에 전달합니다. 현재 DB 요청은 `cache: "no-store"`로 처리합니다.
 - 본문은 Markdown으로 렌더링하고 HTML을 정제합니다. `<details>`·`<summary>`는 유지하며, 본문의 중복 H1은 표시하지 않습니다.
 - 기존 MDX 5개는 DB로 이전했으며 원본 파일은 보존합니다. 현재 화면은 DB를 사용하고, DB 본문을 MDX 코드로 실행하지 않습니다.
@@ -122,7 +136,6 @@ Vercel에 Git 저장소를 연결하고 Next.js 프리셋과 루트 디렉터리
 
 ## 다음 작업
 
-- Supabase Auth 기반 관리자 로그인과 권한 검사
 - 프로필·경력·프로젝트 편집 화면
 - 서버 리전·응답 시간 확인 및 콘텐츠 캐시 정책 검토
 
