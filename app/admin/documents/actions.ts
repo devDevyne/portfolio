@@ -56,13 +56,17 @@ export async function saveDocument(applicationId: string | null, reference: Revi
   const kind = formText(form, "kind");
 
   if (!title || title.length > 150) return "제목을 150자 이내로 입력해 주세요.";
-  if (typeof body_markdown !== "string" || body_markdown.length > 250000) return "본문은 25만 자 이내로 입력해 주세요.";
+  const editingTitleOnly = reference && body_markdown === null;
+  if (!editingTitleOnly && (typeof body_markdown !== "string" || body_markdown.length > 250000)) {
+    return "본문은 25만 자 이내로 입력해 주세요.";
+  }
   if (!reference && !isDocumentKind(kind)) return "문서 유형을 선택해 주세요.";
   if (applicationId && !isDocumentId(applicationId)) return "지원처를 확인해 주세요.";
 
   const table = supabase.from("application_documents");
   const { data, error } = await (reference
-    ? table.update({ title, body_markdown }).eq("id", reference.id).eq("updated_at", reference.updatedAt)
+    ? table.update(typeof body_markdown === "string" ? { title, body_markdown } : { title })
+      .eq("id", reference.id).eq("updated_at", reference.updatedAt)
     : table.insert({ application_id: applicationId, kind, title, body_markdown })).select("id").maybeSingle<{ id: string }>();
   if (error?.code === "23503") return "지원처를 다시 선택해 주세요.";
   if (error) return failed;

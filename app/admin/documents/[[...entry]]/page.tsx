@@ -5,7 +5,8 @@ import { contentButton } from "@/features/admin/ContentNavigation";
 import {
   DOCUMENT_ROOT, documentKinds, editorHref, isDocumentId, isDocumentKind, scopeHref, type Application, type Revision,
 } from "@/features/documents/document-model";
-import { ApplicationForm, DeleteForm, DocumentForm, DuplicateForm } from "@/features/documents/DocumentForms";
+import { ApplicationForm, DeleteForm, DuplicateForm } from "@/features/documents/DocumentForms";
+import DocumentEditorForm from "@/features/documents/DocumentEditorForm";
 import { FileDetailsForm, FileUploadForm } from "@/features/documents/DocumentFileForms";
 import { ApplicationList, DocumentGroups, FileList } from "@/features/documents/DocumentLists";
 import DocumentPreview from "@/features/documents/DocumentPreview";
@@ -121,7 +122,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
       <>
         <Back href={scopeHref(id)}>{applicationLabel(application)}</Back>
         <DocumentHeader title={label + " 작성"} />
-        <DocumentForm key={label + (id ?? "base")} kind={kind} saved={null} sources={sources} save={saveDocument.bind(null, id, null)} />
+        <DocumentEditorForm key={label + (id ?? "base")} kind={kind} saved={null} sources={sources} save={saveDocument.bind(null, id, null)} />
       </>
     );
   }
@@ -162,12 +163,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
     if (!document) notFound();
     const href = DOCUMENT_ROOT + "/" + document.id;
     if (key === "preview") {
-      return (
-        <>
-          <Back href={href}>문서 편집으로</Back>
-          <DocumentPreview title={document.title} content={document.body_markdown} />
-        </>
-      );
+      return <DocumentPreview title={document.title} content={document.body_markdown} editHref={href} />;
     }
     const [application, applications, sources, { files }] = await Promise.all([
       document.application_id ? getApplication(supabase, document.application_id) : null,
@@ -178,9 +174,9 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
       <>
         <Back href={scopeHref(document.application_id)}>{applicationLabel(application)}</Back>
         <DocumentHeader title={documentKinds[document.kind].label + " 편집"}>
-          <Link href={href + "/preview"} className={contentButton}>저장본 미리보기</Link>
+          <Link href={href + "/preview"} prefetch={false} className={contentButton}>A4 미리보기 · PDF 내보내기</Link>
         </DocumentHeader>
-        <DocumentForm document={document} key={document.updated_at} kind={document.kind} sources={sources}
+        <DocumentEditorForm document={document} key={document.updated_at} kind={document.kind} sources={sources}
           saved={query.copied === "1" ? "지원본을 복제했습니다." : query.saved === "1" ? "문서를 저장했습니다." : null}
           save={saveDocument.bind(null, document.application_id, revision(document))} />
         <section className="space-y-4 border-t border-border pt-5" aria-labelledby="duplicate-title">

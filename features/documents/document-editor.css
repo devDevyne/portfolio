@@ -1,0 +1,52 @@
+.document-editor-content {
+  min-height: 18rem;
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  outline-offset: -2px;
+  word-break: normal;
+}
+
+.document-editor-content > :first-child {
+  margin-top: 0;
+}
+
+.document-editor-content :is(td, th) {
+  position: relative;
+  min-width: 4.5rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.document-editor-content th {
+  background-color: #e8eef7;
+}
+
+.document-editor-content table {
+  width: 100%;
+  margin-block: 1rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.document-editor-content :is(td, th) > p {
+  margin: 0;
+  color: inherit;
+}
+
+.document-editor-content .selectedCell {
+  background-color: #d4e8df;
+}
+
+.document-editor-content .ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+
+.document-editor-content #user-content-resume-template-caption {
+  text-align: center;
+}
+
+.document-editor-content #user-content-resume-template-cover td {
+  height: 12rem;
+}

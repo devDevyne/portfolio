@@ -1,9 +1,11 @@
+import { resumeTemplate } from "./resume-template";
+
 export const DOCUMENT_ROOT = "/admin/documents";
 export const DOCUMENT_BUCKET = "application-documents";
 export const MAX_DOCUMENT_FILE = 4 * 1024 * 1024;
 
 export const documentKinds = {
-  resume: { label: "이력서", initial: "## 요약\n\n## 경력\n\n## 기술\n\n## 프로젝트\n" },
+  resume: { label: "이력서", initial: resumeTemplate },
   "cover-letter": { label: "자기소개서", initial: "## 지원 동기\n\n## 관련 경험\n\n## 입사 후 기여\n" },
   portfolio: { label: "포트폴리오", initial: "## 소개\n\n## 대표 프로젝트\n\n## 핵심 기여\n" },
 } as const;
