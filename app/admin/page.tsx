@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOutAdmin } from "@/app/admin/actions";
+import ContentNavigation from "@/features/admin/ContentNavigation";
 import { requireAdmin } from "@/services/admin-auth";
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
@@ -22,6 +23,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       {logout === "failed" && (
         <p role="alert" className="mt-4 text-sm text-red-700">로그아웃에 실패했습니다. 다시 시도해 주세요.</p>
       )}
+      <div className="mt-6"><ContentNavigation /></div>
       <Link href="/" className="mt-5 inline-flex min-h-11 items-center text-sm text-muted hover:text-accent">
         공개 포트폴리오 보기
       </Link>

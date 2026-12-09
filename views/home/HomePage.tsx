@@ -3,14 +3,14 @@ import Link from "next/link";
 import ProfileHero from "@/features/profile/ProfileHero";
 import { getSiteProfile } from "@/services/site-profile";
 import { connection } from "next/server";
+import { isProfileEmail, isProfileLink } from "@/lib/profile-contact";
 
 export default async function HomePage() {
   await connection();
   const items = await getSiteProfile();
   const aboutItems = items.filter((item) => ["intro_title", "intro", "strength"].includes(item.type));
-  const email = items.find((item) => item.type === "email" && /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(item.content));
-  const links = items.filter((item) => item.type === "link"
-    && URL.canParse(item.content) && new URL(item.content).protocol === "https:");
+  const email = items.find((item) => item.type === "email" && isProfileEmail(item.content));
+  const links = items.filter((item) => item.type === "link" && isProfileLink(item.content));
   return (
     <>
       <ProfileHero />
