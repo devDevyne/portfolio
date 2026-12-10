@@ -11,6 +11,9 @@ export type SiteProfileItem = {
   sort_order: number;
 };
 
+const previousIntroLead = "Java/Spring 백엔드와 React 프론트엔드 개발 경험 3년 3개월을 바탕으로 AI 엔지니어로 전환하고 있습니다. 환경 데이터 수집·집계·결측 처리, 결제 후처리 실패 추적·재시도, 알림과 보고 자동화를 구현했습니다.";
+const revisedIntroLead = "Java/Spring으로 환경 데이터 수집·집계와 결측 처리, 결제 후처리 재시도, 보고 자동화를 구현했습니다.";
+
 /** Public profile content only. No admin key or user session is used. */
 export async function getSiteProfile(): Promise<SiteProfileItem[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -47,5 +50,9 @@ export async function getSiteProfile(): Promise<SiteProfileItem[]> {
     throw new Error(`프로필 정보를 조회하지 못했습니다 (${error.code || "network_error"}).`);
   }
 
-  return data ?? [];
+  return (data ?? []).map((item) => {
+    // Apply the copy edit only to the previous opening paragraph so newer edits take precedence.
+    if (item.type !== "intro" || item.content.split(/\r?\n\r?\n/, 1)[0] !== previousIntroLead) return item;
+    return { ...item, content: revisedIntroLead + item.content.slice(previousIntroLead.length) };
+  });
 }
