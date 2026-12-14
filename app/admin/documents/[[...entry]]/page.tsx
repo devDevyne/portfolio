@@ -12,6 +12,7 @@ import DocumentEditorForm from "@/features/documents/DocumentEditorForm";
 import { FileDetailsForm, FileUploadForm } from "@/features/documents/DocumentFileForms";
 import { ApplicationList, DocumentGroups, FileList } from "@/features/documents/DocumentLists";
 import DocumentPreview from "@/features/documents/DocumentPreview";
+import DocumentFilePreview from "@/features/documents/DocumentFilePreview";
 import { requireAdmin } from "@/services/admin-auth";
 import {
   getApplication, getDocument, getDocumentFile, listApplications, listDocumentSources, listScope,
@@ -166,6 +167,7 @@ async function DocumentsContent({ params, searchParams, supabase }: DocumentsPro
         </DocumentHeader>
         <ResultNotice>{query.uploaded === "1" && file.state === "ready"
           ? "파일 업로드를 완료했습니다." : query.saved === "1" ? "파일 정보를 저장했습니다." : null}</ResultNotice>
+        {file.state === "ready" && <DocumentFilePreview key={file.id} id={file.id} extension={file.extension} />}
         {file.state !== "deleting" && (
           <FileDetailsForm key={file.updated_at} file={file} options={documents.filter(doc => doc.kind === file.kind)}
             save={saveFileDetails.bind(null, revision(file))} />
