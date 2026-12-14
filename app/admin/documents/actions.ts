@@ -36,7 +36,7 @@ export async function saveApplication(reference: Revision | null, _previous: str
     : table.insert(values)).select("id").maybeSingle<{ id: string }>();
   if (error) return failed;
   if (!data) return stale;
-  redirect(scopeHref(data.id));
+  redirect(scopeHref(data.id) + "?saved=1");
 }
 
 export async function deleteApplication(reference: Revision) {
@@ -46,7 +46,7 @@ export async function deleteApplication(reference: Revision) {
   if (error?.code === "23503" || error?.code === "23001") return "이 지원처에 저장된 문서와 파일을 정리한 뒤 삭제할 수 있습니다.";
   if (error) return "지원처를 삭제하지 못했습니다.";
   if (!data) return stale;
-  redirect(DOCUMENT_ROOT);
+  redirect(DOCUMENT_ROOT + "?deleted=application");
 }
 
 export async function saveDocument(applicationId: string | null, reference: Revision | null, _previous: string | null, form: FormData) {
@@ -95,7 +95,7 @@ export async function deleteDocument(reference: Revision) {
     .eq("updated_at", reference.updatedAt).select("application_id").maybeSingle<{ application_id: string | null }>();
   if (error) return "문서를 삭제하지 못했습니다.";
   if (!data) return stale;
-  redirect(scopeHref(data.application_id));
+  redirect(scopeHref(data.application_id) + "?deleted=document");
 }
 
 export async function importDocumentContent(keys: string[]) {
@@ -124,5 +124,5 @@ export async function deleteFile(id: string) {
   if (!file) redirect(DOCUMENT_ROOT);
   const error = await deleteStoredDocumentFile(supabase, file);
   if (error) return error;
-  redirect(scopeHref(file.application_id));
+  redirect(scopeHref(file.application_id) + "?deleted=file");
 }

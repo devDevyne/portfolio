@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkFeedback from "@/common/ui/LinkFeedback";
 import type { Project } from "@/services/projects";
 import type { Experience } from "@/services/experiences";
 
@@ -25,14 +26,14 @@ export default function WorkPage({ projects, experience }: { projects: Project[]
         <div className="mt-5 divide-y divide-border">
           {projects.map((project, index) => (
             <Link key={project.slug} href={`/work/projects/${project.slug}`}
-              className="group grid gap-3 py-6 sm:grid-cols-[30px_1fr_20px]">
+              className="group relative grid gap-3 py-6 pr-7 sm:grid-cols-[30px_1fr_20px] sm:pr-0">
               <span className="pt-1 text-xs text-accent">{String(index + 1).padStart(2, "0")}</span>
               <div>
                 <h3 className="font-medium transition-colors group-hover:text-accent">{project.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-muted">{project.summary}</p>
                 <p className="mt-3 text-xs text-muted">참여 기간 · {project.period}</p>
               </div>
-              <span aria-hidden="true" className="hidden text-accent sm:block">↗</span>
+              <span className="absolute right-0 top-6 text-accent sm:static"><LinkFeedback><span className="hidden sm:inline">↗</span></LinkFeedback></span>
             </Link>
           ))}
           {projects.length === 0 && <p className="py-8 text-sm text-muted">공개할 프로젝트를 정리하고 있습니다.</p>}

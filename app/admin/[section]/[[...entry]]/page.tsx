@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResultNotice } from "@/common/ui/Feedback";
 import { notFound } from "next/navigation";
 import { deleteContent, saveContent } from "@/app/admin/content-actions";
 import ContentEditor, { DeleteContentForm } from "@/features/admin/ContentEditor";
@@ -64,7 +65,7 @@ export default async function ContentPage({ params, searchParams }: PageProps<"/
       {list && section === "profile" && (
         <p className="text-sm leading-6 text-muted">필수 소개 제목과 본문은 편집할 수 있습니다. 핵심 역량은 최대 3개까지 등록할 수 있습니다.</p>
       )}
-      {list && status.deleted === "1" && <p role="status" className="text-sm text-accent">항목을 삭제했습니다.</p>}
+      {list && status.deleted === "1" && <ResultNotice>항목을 삭제했습니다.</ResultNotice>}
       {publicProject && (
         <Link href={`/work/projects/${row.slug}`} className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4">공개 상세 보기</Link>
       )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkFeedback from "@/common/ui/LinkFeedback";
 import { contentButton } from "@/features/admin/ContentNavigation";
 import { DOCUMENT_ROOT, documentKinds, editorHref, scopeHref, type Application, type DocumentFileSummary, type DocumentKind, type DocumentSummary } from "./document-model";
 
@@ -10,14 +11,14 @@ export function ApplicationList({ applications }: { applications: Application[] 
     <section className="space-y-4" aria-labelledby="applications-title">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="applications-title" className="text-xl font-semibold">회사별 지원처</h2>
-        <Link href={DOCUMENT_ROOT + "/applications/new"} className={contentButton}>지원처 추가</Link>
+        <Link href={DOCUMENT_ROOT + "/applications/new"} className={contentButton}>지원처 추가 <LinkFeedback /></Link>
       </div>
       {applications.length ? (
         <ul className="divide-y divide-border border-y border-border">
           {applications.map(application => (
             <li key={application.id} className="py-3">
               <Link href={scopeHref(application.id)} className={linkStyle + " inline-flex min-h-10 items-center"}>
-                {application.company} · {application.job_title}
+                {application.company} · {application.job_title} <LinkFeedback />
               </Link>
             </li>
           ))}
@@ -32,7 +33,7 @@ export function FileList({ files }: { files: DocumentFileSummary[] }) {
     <ul className="space-y-2">
       {files.map(file => (
         <li key={file.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-          <Link href={DOCUMENT_ROOT + "/files/" + file.id} className={linkStyle}>{file.title}</Link>
+          <Link href={DOCUMENT_ROOT + "/files/" + file.id} className={linkStyle}>{file.title} <LinkFeedback /></Link>
           <span className="text-xs text-muted">{[file.extension.toUpperCase(), fileStatus[file.state]].filter(Boolean).join(" · ")}</span>
         </li>
       ))}
@@ -58,7 +59,7 @@ export function DocumentGroups({ applicationId, documents, files }: {
               {categoryDocuments.length ? (
                 <ul className="space-y-2 text-sm">
                   {categoryDocuments.map(document => <li key={document.id}>
-                    <Link href={DOCUMENT_ROOT + "/" + document.id} className={linkStyle}>{document.title}</Link>
+                    <Link href={DOCUMENT_ROOT + "/" + document.id} className={linkStyle}>{document.title} <LinkFeedback /></Link>
                   </li>)}
                 </ul>
               ) : <p className="text-sm text-muted">저장된 문서가 없습니다.</p>}
@@ -68,8 +69,8 @@ export function DocumentGroups({ applicationId, documents, files }: {
               {categoryFiles.length ? <FileList files={categoryFiles} /> : <p className="text-sm text-muted">보관된 파일이 없습니다.</p>}
             </div>
             <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-3">
-              <Link href={editorHref("new", applicationId, kind)} aria-label={documentKinds[kind].label + " 작성"} className={contentButton + " px-3"}>작성</Link>
-              <Link href={editorHref("files/new", applicationId, kind)} aria-label={documentKinds[kind].label + " 파일 업로드"} className={contentButton + " px-3"}>파일 업로드</Link>
+              <Link href={editorHref("new", applicationId, kind)} aria-label={documentKinds[kind].label + " 작성"} className={contentButton + " px-3"}>작성 <LinkFeedback /></Link>
+              <Link href={editorHref("files/new", applicationId, kind)} aria-label={documentKinds[kind].label + " 파일 업로드"} className={contentButton + " px-3"}>파일 업로드 <LinkFeedback /></Link>
             </div>
           </section>
         );

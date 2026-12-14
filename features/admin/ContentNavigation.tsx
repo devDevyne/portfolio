@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkFeedback from "@/common/ui/LinkFeedback";
 import { sections, type ContentSection } from "./content-fields";
 
 export const contentButton = "inline-flex min-h-11 items-center justify-center rounded-sm border border-border px-4 text-sm font-medium hover:border-accent hover:text-accent";
@@ -14,7 +15,7 @@ export default function ContentNavigation({ active }: { active?: ContentSection 
           aria-current={active === section ? "page" : undefined}
           className={`inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:text-accent ${active === section ? "border-accent text-accent" : "border-transparent text-muted"}`}
         >
-          {label}
+          {label} <LinkFeedback />
         </Link>
       ))}
     </nav>
