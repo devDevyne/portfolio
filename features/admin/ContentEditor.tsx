@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultNotice } from "@/common/ui/Feedback";
 import dynamic from "next/dynamic";
 import { useActionState, useState, type ChangeEvent } from "react";
 import { primaryContentButton } from "./ContentNavigation";
@@ -114,8 +115,8 @@ export default function ContentEditor({ section, existing, initial, experiences,
           </>
         )}
       </div>
-      {saved && !edited && !error && <p role="status" className="text-sm text-accent">저장했습니다.</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {saved && !edited && !error && <ResultNotice>저장했습니다.</ResultNotice>}
+      <ResultNotice error>{error}</ResultNotice>
       <button type="submit" disabled={pending} className={primaryContentButton}>{pending ? "저장 중…" : "저장"}</button>
     </form>
   );
@@ -128,7 +129,7 @@ export function DeleteContentForm({ remove }: { remove: Action }) {
       <summary className="w-fit cursor-pointer text-sm font-medium text-red-700">항목 삭제</summary>
       <form action={action} className="mt-4 space-y-3">
         <p className="text-sm text-muted">삭제한 항목은 복구할 수 없습니다.</p>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        <ResultNotice error>{error}</ResultNotice>
         <button type="submit" disabled={pending} className="min-h-11 rounded-sm border border-red-700 px-4 text-sm font-medium text-red-700 disabled:opacity-60">
           {pending ? "삭제 중…" : "삭제 확인"}
         </button>

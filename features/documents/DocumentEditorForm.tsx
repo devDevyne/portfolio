@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultNotice } from "@/common/ui/Feedback";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { importDocumentContent } from "@/app/admin/documents/actions";
@@ -106,8 +107,8 @@ export default function DocumentEditorForm({ document, kind, sources, save, save
             : <p role="status" className="min-h-36 px-4 py-3 text-sm text-muted">편집기를 불러오는 중…</p>}
         </div>
       </div>
-      {saved && !changed && !error && <p role="status" className="text-sm text-accent">{saved}</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {saved && !changed && !error && <ResultNotice>{saved}</ResultNotice>}
+      <ResultNotice error>{error}</ResultNotice>
       <button disabled={!editor || pending || isImporting} className={primaryContentButton}>{pending ? "저장 중…" : "문서 저장"}</button>
     </form>
   );

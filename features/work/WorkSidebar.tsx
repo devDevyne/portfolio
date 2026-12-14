@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LinkFeedback from "@/common/ui/LinkFeedback";
 import { usePathname } from "next/navigation";
 
 type ProjectLink = { slug: string; title: string };
@@ -12,7 +13,7 @@ export default function WorkSidebar({ projects, personalProjects, experience }: 
       <p className="mb-4 text-[10px] font-medium tracking-[0.2em] text-muted">EXPERIENCE</p>
       {experience ? <Link href="/work" aria-current={pathname === "/work" ? "page" : undefined}
         className={`block rounded-sm border-l-2 px-4 py-3 transition-colors hover:bg-accent/5 ${pathname === "/work" ? "border-accent bg-accent/5 text-accent" : "border-border"}`}>
-        <span className="block text-sm font-semibold">{experience.company_name}</span>
+        <span className="block text-sm font-semibold">{experience.company_name} <LinkFeedback /></span>
         <span className="mt-2 block text-xs text-muted">{experience.period}</span>
       </Link> : <p className="px-4 text-xs text-muted">공개된 경력이 없습니다.</p>}
       <ul className="mt-2 space-y-1 border-l border-border pl-3">
@@ -23,7 +24,7 @@ export default function WorkSidebar({ projects, personalProjects, experience }: 
             <li key={slug}>
               <Link href={href} aria-current={selected ? "page" : undefined}
                 className={`flex min-h-11 items-center rounded-sm px-3 py-2 text-[13px] leading-6 transition-colors hover:bg-accent/5 hover:text-accent ${selected ? "bg-accent/5 font-medium text-accent" : "text-muted"}`}>
-                {title}
+                {title} <LinkFeedback />
               </Link>
             </li>
           );
@@ -38,7 +39,7 @@ export default function WorkSidebar({ projects, personalProjects, experience }: 
             return <li key={slug}>
               <Link href={href} aria-current={selected ? "page" : undefined}
                 className={`flex min-h-11 items-center rounded-sm px-3 py-2 text-[13px] leading-6 transition-colors hover:bg-accent/5 hover:text-accent ${selected ? "bg-accent/5 font-medium text-accent" : "text-muted"}`}>
-                {title}
+                {title} <LinkFeedback />
               </Link>
             </li>;
           })}
@@ -51,7 +52,7 @@ export default function WorkSidebar({ projects, personalProjects, experience }: 
   return (
     <aside className="min-w-0 lg:sticky lg:top-10 lg:self-start">
       <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-3 text-sm text-muted hover:text-accent">
-        <span aria-hidden="true">←</span> 메인으로
+        <span aria-hidden="true">←</span> 메인으로 <LinkFeedback />
       </Link>
       <div className="hidden lg:block">{menu}</div>
       <details className="border-y border-border py-4 lg:hidden">

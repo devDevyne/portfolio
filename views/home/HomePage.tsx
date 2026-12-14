@@ -1,5 +1,6 @@
 import AboutSection from "@/features/profile/AboutSection";
 import Link from "next/link";
+import LinkFeedback from "@/common/ui/LinkFeedback";
 import ProfileHero from "@/features/profile/ProfileHero";
 import { getExperience, WORK_EXPERIENCE_ID } from "@/services/experiences";
 import { getProjects } from "@/services/projects";
@@ -65,14 +66,14 @@ export default async function HomePage() {
                       <h3 className="text-base leading-snug font-semibold tracking-tight transition-colors group-hover:text-accent group-focus-visible:text-accent sm:text-lg">{title}</h3>
                       <p className="mt-1.5 text-sm leading-6 text-muted">{contribution}</p>
                     </div>
-                    <span aria-hidden="true" className="text-lg leading-snug text-accent transition-transform group-hover:translate-x-0.5">→</span>
+                    <span className="text-lg leading-snug text-accent transition-transform group-hover:translate-x-0.5"><LinkFeedback>→</LinkFeedback></span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
           <Link href="/work" className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-accent underline-offset-4 hover:underline">
-            전체 경력·프로젝트 보기 <span aria-hidden="true">→</span>
+            전체 경력·프로젝트 보기 <LinkFeedback>→</LinkFeedback>
           </Link>
         </div>
       </section>

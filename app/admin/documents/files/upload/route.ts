@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       }, { status: 409 });
     }
 
-    return Response.json({ href: DOCUMENT_ROOT + "/files/" + result.fileId });
+    return Response.json({ href: DOCUMENT_ROOT + "/files/" + result.fileId + "?uploaded=1" });
   } catch {
     return Response.json({ error: "파일 업로드에 실패했습니다. 잠시 뒤 같은 파일로 다시 시도해 주세요." }, { status: 503 });
   }

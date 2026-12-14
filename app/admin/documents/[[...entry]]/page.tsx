@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { PageLoading, ResultNotice } from "@/common/ui/Feedback";
+import LinkFeedback from "@/common/ui/LinkFeedback";
 import { contentButton } from "@/features/admin/ContentNavigation";
 import {
   DOCUMENT_ROOT, documentKinds, editorHref, isDocumentId, isDocumentKind, scopeHref, type Application, type Revision,
@@ -29,14 +31,34 @@ function DocumentHeader({ title, subtitle, children }: { title: string; subtitle
 }
 
 function Back({ href, children }: { href: string; children: ReactNode }) {
-  return <Link href={href} className="inline-flex min-h-10 items-center text-sm font-medium text-accent hover:underline">{children}</Link>;
+  return <Link href={href} className="inline-flex min-h-10 items-center text-sm font-medium text-accent hover:underline">{children} <LinkFeedback /></Link>;
 }
 
 const applicationLabel = (application: Application | null) => application ? application.company + " · " + application.job_title : "기본 문서";
+const deletionNotice = (value: string | string[] | undefined) => {
+  switch (value) {
+    case "application": return "지원처를 삭제했습니다.";
+    case "document": return "문서를 삭제했습니다.";
+    case "file": return "파일을 삭제했습니다.";
+    default: return null;
+  }
+};
 const revision = (row: { id: string; updated_at: string }): Revision => ({ id: row.id, updatedAt: row.updated_at });
 
-export default async function DocumentsPage({ params, searchParams }: PageProps<"/admin/documents/[[...entry]]">) {
+type DocumentsProps = PageProps<"/admin/documents/[[...entry]]">;
+
+export default async function DocumentsPage(props: DocumentsProps) {
   const { supabase } = await requireAdmin();
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <DocumentsContent {...props} supabase={supabase} />
+    </Suspense>
+  );
+}
+
+async function DocumentsContent({ params, searchParams, supabase }: DocumentsProps & {
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"];
+}) {
   const [{ entry = [] }, query] = await Promise.all([params, searchParams]);
   const [section, key, mode] = entry;
 
@@ -45,6 +67,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
     return (
       <>
         <DocumentHeader title="지원용 문서" subtitle="기본 문서와 회사·직무별 지원본을 관리합니다." />
+        <ResultNotice>{deletionNotice(query.deleted)}</ResultNotice>
         <section aria-labelledby="base-documents-title" className="space-y-4">
           <h2 id="base-documents-title" className="text-xl font-semibold">기본 문서</h2>
           <DocumentGroups applicationId={null} documents={documents} files={files} />
@@ -88,6 +111,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
         <DocumentHeader title={application.company} subtitle={application.job_title}>
           <Link href={href + "/edit"} className={contentButton}>지원처 수정</Link>
         </DocumentHeader>
+        <ResultNotice>{query.saved === "1" ? "지원처 정보를 저장했습니다." : deletionNotice(query.deleted)}</ResultNotice>
         {application.posting_url && <a href={application.posting_url} target="_blank" rel="noopener noreferrer"
           className="text-sm text-accent underline underline-offset-4">채용 공고 열기</a>}
         <DocumentGroups applicationId={application.id} documents={documents} files={files} />
@@ -140,7 +164,8 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
         <DocumentHeader title={file.title} subtitle={documentKinds[file.kind].label + " · " + file.original_name}>
           {file.state === "ready" && <a href={DOCUMENT_ROOT + "/files/" + file.id + "/download"} className={contentButton}>원본 다운로드</a>}
         </DocumentHeader>
-        {query.saved === "1" && <p role="status" className="text-sm text-accent">파일 정보를 저장했습니다.</p>}
+        <ResultNotice>{query.uploaded === "1" && file.state === "ready"
+          ? "파일 업로드를 완료했습니다." : query.saved === "1" ? "파일 정보를 저장했습니다." : null}</ResultNotice>
         {file.state !== "deleting" && (
           <FileDetailsForm key={file.updated_at} file={file} options={documents.filter(doc => doc.kind === file.kind)}
             save={saveFileDetails.bind(null, revision(file))} />
@@ -174,7 +199,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
       <>
         <Back href={scopeHref(document.application_id)}>{applicationLabel(application)}</Back>
         <DocumentHeader title={documentKinds[document.kind].label + " 편집"}>
-          <Link href={href + "/preview"} prefetch={false} className={contentButton}>A4 미리보기 · PDF 내보내기</Link>
+          <Link href={href + "/preview"} prefetch={false} className={contentButton}>A4 미리보기 · PDF 내보내기 <LinkFeedback /></Link>
         </DocumentHeader>
         <DocumentEditorForm document={document} key={document.updated_at} kind={document.kind} sources={sources}
           saved={query.copied === "1" ? "지원본을 복제했습니다." : query.saved === "1" ? "문서를 저장했습니다." : null}
